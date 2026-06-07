@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, send_file
 import yt_dlp
 import os
 
@@ -13,36 +13,40 @@ def download():
     video_url = request.form.get('url')
     secim = request.form.get('format')
     
-    # Həm öz kompüterinizdə, həm də gələcəkdə serverdə işləməsi üçün 
-    # faylları birbaşa proqramın işlədiyi ana qovluğa yükləyirik
-    outtmpl = '%(title)s.%(ext)s'
-
+    # SERVER ÜÇÜN VACİB DƏYİŞİKLİK:
+    # Faylları serverin icazə verdiyi yeganə qovluq olan "/tmp/" daxilinə yazırıq
     if secim == 'audio':
-        # FFmpeg tələb etməyən, YouTube-un ən təmiz hazır səs formatı
+        filename = '%(title)s.m4a'
         ydl_opts = {
             'format': 'bestaudio[ext=m4a]/bestaudio',
-            'outtmpl': outtmpl,
+            'outtmpl': os.path.join('/tmp', filename),
         }
     else:
-        # FFmpeg tələb etməyən, daxilində görüntüsü və səsi hazır birləşmiş ən yaxşı MP4
+        filename = '%(title)s.mp4'
         ydl_opts = {
             'format': 'ext=mp4/best',
-            'outtmpl': outtmpl,
+            'outtmpl': os.path.join('/tmp', filename),
         }
 
     try:
-        # Keş yaddaşını təmizləyirik ki, YouTube bloklamasın
+        # Keş yaddaşını təmizləyirik
         with yt_dlp.YoutubeDL({'ext': 'mp4'}) as ydl:
             ydl.cache.remove()
             
-        # Əsas yükləmə prosesi
+        # Videonun serverə endirilməsi
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-            ydl.download([video_url])
-        return "Uğurla yüklənildi! Fayl layihə qovluğunuza yerləşdirildi."
+            info = ydl.extract_info(video_url, download=True)
+            # Yüklənən faylın serverdəki tam adını tapırıq
+            actual_filename = ydl.prepare_filename(info)
+            
+        # BU HİSSƏ MÖHTƏŞƏMDİR:
+        # Server videonu özünə yüklədikdən sonra bu əmrlə birbaşa 
+        # istifadəçinin telefonuna və ya kompüterinə (Brauzerə) ötürür (Download başlayır)
+        return send_file(actual_filename, as_attachment=True)
+        
     except Exception as e:
-        return f"Xəta baş verdi: {str(e)}"
+        return f"Server daxili xətası ətraflı: {str(e)}"
 
 if __name__ == '__main__':
-    # Həm öz kompüteriniz, həm də real server portu üçün uyğunlaşdırılmış sonluq
     port = int(os.environ.get("PORT", 5000))
     app.run(host='0.0.0.0', port=port)
