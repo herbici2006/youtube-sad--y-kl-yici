@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <title>YouTube Sadə Yükləyici</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; background-color: #f4f4f4; }
+        .container { background: white; padding: 30px; border-radius: 10px; display: inline-block; box-shadow: 0px 0px 10px rgba(0,0,0,0.1); }
+        input[type="text"] { width: 350px; padding: 12px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; }
+        select { width: 375px; padding: 12px; margin-bottom: 20px; border-radius: 5px; border: 1px solid #ccc; font-size: 14px; }
+        button { padding: 12px 25px; background-color: #ff0000; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; font-weight: bold;}
+        button:hover { background-color: #cc0000; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>YouTube Sadə Downloader</h2>
+    <form action="/download" method="POST">
+        <input type="text" name="url" placeholder="YouTube Linkini daxil edin..." required><br>
+        <select name="format">
+            <option value="video">Video (Hazır Səsli MP4)</option>
+            <option value="audio">Audio Səs Formatı (Hazır M4A)</option>
+        </select><br>
+        <button type="submit">YÜKLƏ</button>
+    </form>
+</div>
+
+</body>
+</html>
